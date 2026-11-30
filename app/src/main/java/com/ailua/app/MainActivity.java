@@ -24,17 +24,17 @@ public class MainActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER);
         root.setPadding(48, 48, 48, 48);
-        root.setBackgroundColor(Color.parseColor("#0B0708"));
+        root.setBackgroundColor(Color.parseColor("#0B0B12"));
 
         TextView title = new TextView(this);
-        title.setText("🔥 AI Lửa");
+        title.setText("✨ AI Lửa");
         title.setTextColor(Color.WHITE);
         title.setTextSize(28);
         title.setGravity(Gravity.CENTER);
 
         TextView hint = new TextView(this);
-        hint.setText("Bật để AI nổi trên màn hình chính, kéo đi đâu cũng được.");
-        hint.setTextColor(Color.parseColor("#A8978C"));
+        hint.setText("Bật để trợ lý AI nổi trên màn hình, kéo đi đâu cũng được. Cho phép micro để nói chuyện với AI.");
+        hint.setTextColor(Color.parseColor("#9A9AB0"));
         hint.setTextSize(15);
         hint.setGravity(Gravity.CENTER);
         hint.setPadding(0, 24, 0, 48);
@@ -66,7 +66,11 @@ public class MainActivity extends Activity {
             return;
         }
         if (Build.VERSION.SDK_INT >= 33) {
-            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+            requestPermissions(new String[]{
+                    Manifest.permission.POST_NOTIFICATIONS,
+                    Manifest.permission.RECORD_AUDIO}, 1);
+        } else {
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 1);
         }
         Intent s = new Intent(this, OverlayService.class);
         if (Build.VERSION.SDK_INT >= 26) {
@@ -76,4 +80,4 @@ public class MainActivity extends Activity {
         }
         moveTaskToBack(true);
     }
-          }
+    }
