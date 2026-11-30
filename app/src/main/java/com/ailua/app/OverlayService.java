@@ -302,9 +302,41 @@ public class OverlayService extends Service {
         sr.startListening(i);
     }
 
+    /* Đổi mọi tên model cũ (2.x, *-latest) sang model Gemini 3 đang hoạt động */
+    private String resolveModel(String m) {
+        if (m == null || m.isEmpty()) return "gemini-3.8-flash";
+        if (m.contains("flash-lite")) return "gemini-3.5-flash-lite";
+        if (m.contains("pro")) return "gemini-3.1-pro-preview";
+        return "gemini-3.8-flash";
+    }
+
     private String callApi(String key, String messagesJson, String optsJson) throws Exception {
         JSONObject opts = new JSONObject(optsJson);
-        String model = opts.optString("model", "gemini-flash-latest");
+        String first = resolveModel(opts.optString("model", ""));
+
+        LinkedHashSet<String> chain = new LinkedHashSet<>();
+        chain.add(first);
+        chain.add("gemini-3.8-flash");
+        chain.add("gemini-3.5-flash-lite");
+
+        String last = "";
+        int n = 0;
+        for (String model : chain) {
+            JSONObject o = new JSONObject(optsJson);
+            o.put("model", model);
+            last = callOnce(key, messagesJson, o.toString());
+            boolean retry = last.startsWith("ERR:503") || last.startsWith("ERR:429")
+                    || last.startsWith("ERR:500") || last.startsWith("ERR:404");
+            if (!retry) return last;
+            n++;
+            if (n < chain.size()) Thread.sleep(1200);
+        }
+        return last;
+    }
+
+    private String callOnce(String key, String messagesJson, String optsJson) throws Exception {
+        JSONObject opts = new JSONObject(optsJson);
+        String model = opts.optString("model", "gemini-3.8-flash");
         boolean search = opts.optBoolean("search", true);
         String system = opts.optString("system", "");
 
@@ -324,7 +356,7 @@ public class OverlayService extends Service {
         body.put("systemInstruction", new JSONObject()
                 .put("parts", new JSONArray().put(new JSONObject().put("text", system))));
         body.put("contents", contents);
-        body.put("generationConfig", new JSONObject().put("maxOutputTokens", 8000));
+        body.put("generationConfig", new JSONObject().put("maxOutputTokens", 16000));
         if (search) {
             body.put("tools", new JSONArray().put(new JSONObject().put("google_search", new JSONObject())));
         }
@@ -362,7 +394,11 @@ public class OverlayService extends Service {
         JSONArray parts = cont.optJSONArray("parts");
         StringBuilder sb = new StringBuilder();
         if (parts != null) {
-            for (int i = 0; i < parts.length(); i++) sb.append(parts.getJSONObject(i).optString("text"));
+            for (int i = 0; i < parts.length(); i++) {
+                JSONObject p = parts.getJSONObject(i);
+                if (p.optBoolean("thought", false)) continue;
+                sb.append(p.optString("text"));
+            }
         }
 
         JSONObject gm = cand.optJSONObject("groundingMetadata");
@@ -400,4 +436,4 @@ public class OverlayService extends Service {
         }
         super.onDestroy();
     }
-                              }
+            }
