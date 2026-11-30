@@ -4,56 +4,117 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <style>
-:root{--fg:#f4ece6;--muted:#a8978c;--panel:#17100f;--line:#3a2420;--me:#c2410c;--bot:#241715;--hot:#ff8a1f}
+:root{--fg:#ecebf6;--muted:#9a9ab0;--panel:#12121c;--line:#2a2a3e;--me:#4f46e5;--bot:#1b1b2b;--acc:#8b7bff;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:transparent;overflow:hidden;touch-action:none;color:var(--fg);font:15px/1.5 system-ui,sans-serif}
-canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;color:var(--fg);font:15px/1.5 system-ui,sans-serif}
 .stage{position:absolute;inset:0;perspective:900px}
 .b3d{position:absolute;inset:0;transform-style:preserve-3d}
-.panel{position:absolute;left:32px;top:32px;right:32px;bottom:32px;display:flex;flex-direction:column;background:linear-gradient(160deg,#241512,var(--panel));border:1px solid #5a2f1f;border-radius:20px;box-shadow:0 18px 40px rgba(0,0,0,.6),0 0 30px rgba(255,100,20,.35),inset 0 1px 0 rgba(255,200,150,.18);overflow:hidden}
-.head{display:flex;align-items:center;gap:6px;padding:8px 10px;background:linear-gradient(180deg,rgba(255,120,30,.22),transparent);border-bottom:1px solid var(--line);transform:translateZ(24px);user-select:none}
-.head b{flex:1}
-.head button{border:0;background:#2e1c18;color:var(--fg);width:30px;height:30px;border-radius:50%;font-size:15px}
-.keybox{display:none;padding:8px;border-bottom:1px solid var(--line);gap:6px}
-.keybox input{flex:1;min-width:0;background:#0f0908;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:6px 8px}
-.keybox button{border:0;border-radius:10px;background:#e2490b;color:#fff;padding:0 10px}
+@keyframes aura{
+0%,100%{box-shadow:0 0 22px 4px rgba(124,92,255,.5),0 0 46px 10px rgba(124,92,255,.18)}
+33%{box-shadow:0 0 22px 4px rgba(41,196,255,.5),0 0 46px 10px rgba(41,196,255,.18)}
+66%{box-shadow:0 0 22px 4px rgba(255,122,217,.45),0 0 46px 10px rgba(255,122,217,.16)}}
+.aura{position:absolute;left:32px;top:32px;right:32px;bottom:32px;border-radius:20px;animation:aura 10s ease-in-out infinite}
+.panel{position:absolute;left:32px;top:32px;right:32px;bottom:32px;display:flex;flex-direction:column;background:linear-gradient(160deg,#1a1a2a,var(--panel));border:1px solid #34345a;border-radius:20px;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.5)}
+.head{display:flex;align-items:center;gap:5px;padding:7px 8px 7px 12px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(139,123,255,.16),transparent);user-select:none;transform:translateZ(20px)}
+.head .t{flex:1;min-width:0}
+.head b{display:block;line-height:1.15}
+.head small{display:block;color:var(--muted);font-size:11px}
+.head button{border:0;background:#25253a;color:var(--fg);width:30px;height:30px;border-radius:50%;font-size:14px;flex:none}
 .msgs{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;touch-action:pan-y}
-.m{max-width:90%;padding:7px 10px;border-radius:14px;white-space:pre-wrap;word-break:break-word;box-shadow:0 3px 8px rgba(0,0,0,.35)}
-.m.me{align-self:flex-end;background:var(--me)}
-.m.bot{align-self:flex-start;background:var(--bot);border:1px solid var(--line)}
-.row{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line);transform:translateZ(18px)}
-.row textarea{flex:1;min-width:0;resize:none;height:40px;background:#0f0908;color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font:inherit}
-.row button{border:0;border-radius:12px;padding:0 12px;background:linear-gradient(180deg,#ff9a2e,#e2490b);color:#fff;font-weight:700}
-.row button:disabled{opacity:.5}
-.orb{display:none;position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#fff;text-shadow:0 2px 6px rgba(80,10,0,.8);background:radial-gradient(circle at 32% 28%,#ffe9a8 0,#ff9a2e 30%,#d2380a 65%,#5a1304 100%);box-shadow:0 12px 24px rgba(0,0,0,.6),0 0 28px rgba(255,110,20,.7),inset -8px -10px 16px rgba(60,10,0,.55),inset 6px 6px 12px rgba(255,235,170,.5)}
-.collapsed .panel{display:none}
-.collapsed .orb{display:flex}
+.m{max-width:92%;padding:7px 10px;border-radius:14px;word-break:break-word;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.m.me{align-self:flex-end;background:var(--me);white-space:pre-wrap}
+.m.bot{align-self:flex-start;background:var(--bot);border:1px solid var(--line);white-space:pre-wrap}
+.m .act{margin-top:4px;display:flex;gap:6px}
+.m .act button{border:0;background:#25253a;color:var(--muted);border-radius:8px;font-size:12px;padding:2px 8px}
+.m.pending .act{display:none}
+.m code{background:#0d0d16;border-radius:5px;padding:0 4px;font-family:monospace;font-size:13px}
+.code{white-space:normal;margin:6px 0;background:#0b0b13;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.code .ch{display:flex;justify-content:space-between;align-items:center;padding:3px 8px;background:#18182a;color:var(--muted);font-size:12px}
+.code .ch button{border:0;background:#2f2f4d;color:var(--fg);border-radius:6px;padding:2px 8px;font-size:12px}
+.code pre{margin:0;padding:8px;overflow-x:auto;font:12.5px/1.45 monospace;white-space:pre;touch-action:pan-x pan-y}
+.dots i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--acc);animation:dot 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.row{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line);align-items:flex-end;transform:translateZ(14px)}
+.row textarea{flex:1;min-width:0;resize:none;height:40px;max-height:90px;background:#0d0d16;color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font:inherit}
+.row textarea:focus{outline:1px solid var(--acc)}
+.row button{border:0;border-radius:12px;height:40px;min-width:40px;padding:0 10px;font-size:16px;color:#fff;background:linear-gradient(180deg,#8b7bff,#4f46e5)}
+.row button.mic{background:#25253a}
+.row button.mic.on{background:#dc2626;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.55}}
+.sheet{display:none;position:absolute;left:0;right:0;top:46px;bottom:0;background:var(--panel);padding:10px;overflow-y:auto;z-index:5;touch-action:pan-y}
+.sheet label{display:block;margin:8px 0 3px;font-size:12px;color:var(--muted)}
+.sheet input[type=password],.sheet select,.sheet textarea{width:100%;background:#0d0d16;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:7px 9px;font:inherit}
+.sheet textarea{height:80px;resize:none}
+.sheet .ck{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:14px;color:var(--fg)}
+.sheet .go{width:100%;margin-top:10px;border:0;border-radius:12px;padding:10px;font-weight:700;color:#fff;background:linear-gradient(180deg,#8b7bff,#4f46e5)}
+.toast{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);background:#000c;color:#fff;border-radius:10px;padding:5px 12px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
+.orbw{display:none;position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;animation:aura 10s ease-in-out infinite}
+.orb{position:absolute;inset:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff;background:radial-gradient(circle at 32% 28%,#e5deff 0,#8b7bff 32%,#4535c9 68%,#1a1450 100%);box-shadow:inset -7px -9px 14px rgba(15,10,60,.6),inset 5px 5px 10px rgba(235,230,255,.5),0 8px 16px rgba(0,0,0,.5)}
+.orbw.busy .orb{animation:pulse 1s infinite}
+.collapsed .panel,.collapsed .aura{display:none}
+.collapsed .orbw{display:block}
 </style>
 </head>
 <body>
-<canvas id="fx"></canvas>
-<div class="stage" id="stage">
+<div class="stage">
   <div class="b3d" id="b3d">
-    <div class="panel" id="panel">
-      <div class="head" id="head"><span>🔥</span><b>AI Lửa</b><button id="cfg">⚙</button><button id="clr">🗑</button><button id="min">–</button><button id="cls">✕</button></div>
-      <div class="keybox" id="keybox"><input id="key" type="password" placeholder="Dán khóa Gemini AIza..."><button id="savekey">Lưu</button></div>
+    <div class="aura"></div>
+    <div class="panel">
+      <div class="head" id="head">
+        <div class="t"><b>✨ AI Lửa</b><small id="st">Sẵn sàng</small></div>
+        <button id="nw" title="Chat mới">＋</button>
+        <button id="cfgb" title="Cài đặt">⚙</button>
+        <button id="min" title="Thu nhỏ">–</button>
+        <button id="cls" title="Tắt">✕</button>
+      </div>
       <div class="msgs" id="msgs"></div>
-      <div class="row"><textarea id="inp" placeholder="Hỏi gì cũng được…"></textarea><button id="send">Gửi</button></div>
+      <div class="row">
+        <button class="mic" id="mic">🎤</button>
+        <textarea id="inp" placeholder="Hỏi gì cũng được…"></textarea>
+        <button id="send">➤</button>
+      </div>
+      <div class="sheet" id="sheet">
+        <label>Khóa Gemini (AIza...)</label>
+        <input type="password" id="f_key" placeholder="Dán khóa API">
+        <label>Model</label>
+        <select id="f_model">
+          <option value="gemini-flash-latest">Nhanh (Flash)</option>
+          <option value="gemini-pro-latest">Thông minh (Pro)</option>
+        </select>
+        <div class="ck"><input type="checkbox" id="f_search"><span>Tìm Google khi cần thông tin mới</span></div>
+        <div class="ck"><input type="checkbox" id="f_voice"><span>Đọc to câu trả lời</span></div>
+        <label>Hướng dẫn riêng cho AI (tùy chọn)</label>
+        <textarea id="f_custom" placeholder="Ví dụ: xưng hô là bạn, trả lời thật ngắn…"></textarea>
+        <button class="go" id="f_save">Lưu và đóng</button>
+      </div>
+      <div class="toast" id="toast"></div>
     </div>
-    <div class="orb" id="orb">AI</div>
+    <div class="orbw" id="orbw"><div class="orb" id="orb">AI</div></div>
   </div>
 </div>
 <script>
 (function(){
-var A=window.Android||{moveBy:function(){},setCollapsed:function(){},close:function(){},ask:function(){}};
-var P=32,collapsed=false,drag=null,tilt={x:0,y:0,tx:0,ty:0},T=0;
-var fx=document.getElementById('fx'),ctx=fx.getContext('2d'),b3d=document.getElementById('b3d');
-var root=document.body,head=document.getElementById('head'),orb=document.getElementById('orb');
-var msgs=document.getElementById('msgs'),inp=document.getElementById('inp'),sendBtn=document.getElementById('send');
-var keybox=document.getElementById('keybox'),keyIn=document.getElementById('key');
+var N=function(){};
+var A=window.Android||{moveBy:N,setCollapsed:N,close:N,ask:N,copy:N,listen:N,stopListen:N,speak:N,stopSpeak:N};
+var $=function(i){return document.getElementById(i);};
+var root=document.body,b3d=$('b3d'),head=$('head'),orb=$('orb'),orbw=$('orbw'),msgs=$('msgs'),inp=$('inp'),sendBtn=$('send'),mic=$('mic'),st=$('st'),sheet=$('sheet');
+var collapsed=false,drag=null,tilt={x:0,y:0,tx:0,ty:0},T=0;
 
+function b64d(b){try{return decodeURIComponent(escape(atob(b)));}catch(e){return '';}}
+function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function toast(t){var d=$('toast');d.textContent=t;d.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(function(){d.style.opacity=0;},1800);}
+function setStatus(t){st.textContent=t;}
+
+var cfg=Object.assign({model:'gemini-flash-latest',search:true,voice:false,custom:'',key:''},load('ailua_cfg',{}));
+function getKey(){if(cfg.key)return cfg.key;try{return localStorage.getItem('ailua_key')||'';}catch(e){return '';}}
+var hist=load('ailua_hist',[]);
+function persist(){save('ailua_hist',hist.slice(-40));}
+
+/* ===== thu nhỏ & kéo thả ===== */
 function setCollapsed(v){collapsed=v;root.classList.toggle('collapsed',v);A.setCollapsed(v);}
-
 function down(e,isOrb){
   if(!isOrb&&e.target.closest('button'))return;
   drag={sx:e.clientX,sy:e.clientY,moved:false,isOrb:isOrb,id:e.pointerId};
@@ -69,108 +130,156 @@ function up(){
   if(!drag)return;var d=drag;drag=null;
   if(d.isOrb&&!d.moved)setCollapsed(false);
 }
-[[head,false],[orb,true]].forEach(function(p){
+[[head,false],[orbw,true]].forEach(function(p){
   p[0].addEventListener('pointerdown',function(e){down(e,p[1]);});
   p[0].addEventListener('pointermove',move);
   p[0].addEventListener('pointerup',up);
   p[0].addEventListener('pointercancel',up);
 });
-document.getElementById('min').onclick=function(){setCollapsed(true);};
-document.getElementById('cls').onclick=function(){A.close();};
+$('min').onclick=function(){setCollapsed(true);};
+$('cls').onclick=function(){A.close();};
 
+/* ===== 3D nhẹ ===== */
 document.addEventListener('pointermove',function(e){
-  tilt.ty=Math.max(-1,Math.min(1,(e.clientX-innerWidth/2)/200))*12;
-  tilt.tx=-Math.max(-1,Math.min(1,(e.clientY-innerHeight/2)/200))*12;
+  tilt.ty=Math.max(-1,Math.min(1,(e.clientX-innerWidth/2)/250))*7;
+  tilt.tx=-Math.max(-1,Math.min(1,(e.clientY-innerHeight/2)/250))*7;
 });
 addEventListener('deviceorientation',function(e){
   if(e.gamma==null)return;
-  tilt.ty=Math.max(-12,Math.min(12,e.gamma/3));
-  tilt.tx=Math.max(-12,Math.min(12,-(e.beta-45)/4));
+  tilt.ty=Math.max(-8,Math.min(8,e.gamma/4));
+  tilt.tx=Math.max(-8,Math.min(8,-(e.beta-45)/5));
 });
-
-var parts=[],dpr=Math.min(window.devicePixelRatio||1,2);
-function spawn(W,H){
-  var n=collapsed?5:Math.round((W+H)/40)+3,i;
-  for(i=0;i<n;i++){
-    var x,y,ox=0,oy=0;
-    if(collapsed){var a=Math.random()*6.283;x=W/2+Math.cos(a)*32;y=H/2+Math.sin(a)*32;ox=Math.cos(a)*.4;oy=Math.sin(a)*.4;}
-    else{
-      var w=W-2*P,h=H-2*P,t=Math.random()*2*(w+h);
-      if(t<w){x=P+t;y=P;oy=-.3;}
-      else if(t<w+h){x=P+w;y=P+t-w;ox=.4;}
-      else if(t<2*w+h){x=P+w-(t-w-h);y=P+h;oy=.2;}
-      else{x=P;y=P+h-(t-2*w-h);ox=-.4;}
-    }
-    parts.push({x:x,y:y,vx:ox+(Math.random()-.5)*.6,vy:oy-(.8+Math.random()*1.5),life:1,decay:.012+Math.random()*.02,s:6+Math.random()*12,ph:Math.random()*6.28});
-  }
-}
-function col(l){
-  if(l>.75)return[255,235,170,l];
-  if(l>.5)return[255,170,40,l];
-  if(l>.25)return[235,70,15,l*.9];
-  return[90,25,10,l*.6];
-}
-function frame(){
+function loop(){
   T+=.016;
-  var W=innerWidth,H=innerHeight;
-  if(fx.width!==Math.round(W*dpr)||fx.height!==Math.round(H*dpr)){fx.width=Math.round(W*dpr);fx.height=Math.round(H*dpr);}
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,W,H);
-  spawn(W,H);
-  ctx.globalCompositeOperation='lighter';
-  for(var i=parts.length-1;i>=0;i--){
-    var p=parts[i];
-    p.x+=p.vx+Math.sin(T*5+p.ph)*.35;p.y+=p.vy;p.vy*=.995;p.life-=p.decay;
-    if(p.life<=0){parts.splice(i,1);continue;}
-    var c=col(p.life),r=p.s*(.4+p.life*.8);
-    var g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r);
-    g.addColorStop(0,'rgba('+c[0]+','+c[1]+','+c[2]+','+(c[3]*.55)+')');
-    g.addColorStop(1,'rgba('+c[0]+','+c[1]+','+c[2]+',0)');
-    ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,r,0,6.283);ctx.fill();
-  }
-  if(parts.length>1200)parts.splice(0,parts.length-1200);
   tilt.x+=(tilt.tx-tilt.x)*.08;tilt.y+=(tilt.ty-tilt.y)*.08;
-  b3d.style.transform='rotateX('+(tilt.x+Math.sin(T*1.3)*2.5).toFixed(2)+'deg) rotateY('+(tilt.y+Math.cos(T*1.1)*3).toFixed(2)+'deg)';
-  requestAnimationFrame(frame);
+  b3d.style.transform='rotateX('+(tilt.x+Math.sin(T*1.2)*1.5).toFixed(2)+'deg) rotateY('+(tilt.y+Math.cos(T)*2).toFixed(2)+'deg)';
+  requestAnimationFrame(loop);
 }
 
-var hist=[],busy=false,nid=0,pending={};
-function add(role,text){
-  var d=document.createElement('div');d.className='m '+(role==='user'?'me':'bot');d.textContent=text;
+/* ===== hiển thị tin nhắn ===== */
+function renderMd(t,codes){
+  t=t.replace(/```(\w*)\n?([\s\S]*?)(```|$)/g,function(m,l,c){codes.push({l:l,c:c.replace(/\n$/,'')});return '\u0000'+(codes.length-1)+'\u0000';});
+  t=esc(t);
+  t=t.replace(/`([^`\n]+)`/g,'<code>$1</code>');
+  t=t.replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');
+  t=t.replace(/(^|\n)#{1,4} ([^\n]+)/g,'$1<b>$2</b>');
+  t=t.replace(/(^|\n)[*-] /g,'$1• ');
+  t=t.replace(/\u0000(\d+)\u0000/g,function(m,i){
+    var c=codes[+i];
+    return '<div class="code"><div class="ch"><span>'+esc(c.l||'code')+'</span><button data-code="'+i+'">Sao chép</button></div><pre>'+esc(c.c)+'</pre></div>';
+  });
+  return t;
+}
+function plain(t){
+  return t.replace(/```[\s\S]*?(```|$)/g,' đoạn code. ').replace(/🔎 Nguồn:.*$/,'').replace(/[*#`_]/g,'').replace(/https?:\/\/\S+/g,'');
+}
+function addMsg(role,text){
+  var d=document.createElement('div');
+  if(role==='user'){d.className='m me';d.textContent=text;}
+  else{
+    d.className='m bot';
+    d.innerHTML='<div class="body"></div><div class="act"><button data-act="copy">📋 Chép</button><button data-act="speak">🔊 Đọc</button></div>';
+    if(text===null){d.classList.add('pending');d.querySelector('.body').innerHTML='<span class="dots"><i></i><i></i><i></i></span>';}
+    else setBot(d,text);
+  }
   msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;
 }
-function getKey(){try{return localStorage.getItem('ailua_key')||'';}catch(e){return '';}}
-document.getElementById('cfg').onclick=function(){keybox.style.display=keybox.style.display==='flex'?'none':'flex';};
-document.getElementById('savekey').onclick=function(){
-  try{localStorage.setItem('ailua_key',keyIn.value.trim());}catch(e){}
-  keyIn.value='';keybox.style.display='none';add('bot','Đã lưu khóa Gemini.');
-};
-document.getElementById('clr').onclick=function(){hist=[];msgs.textContent='';add('bot','Đã xóa. Hỏi tiếp nhé 🔥');};
-window.onAnswer=function(id,b64){
-  var out=pending[id];delete pending[id];if(!out)return;
-  var text;
-  try{text=decodeURIComponent(escape(atob(b64)));}catch(e){text='Lỗi giải mã';}
-  busy=false;sendBtn.disabled=false;
-  if(text.indexOf('ERR:')===0){out.textContent=text.slice(4);hist.pop();}
-  else{out.textContent=text;hist.push({role:'assistant',content:text});}
+function setBot(d,text){
+  var codes=[];d._raw=text;d._codes=codes;d.classList.remove('pending');
+  d.querySelector('.body').innerHTML=renderMd(text,codes);
   msgs.scrollTop=msgs.scrollHeight;
-};
+}
+msgs.addEventListener('click',function(e){
+  var t=e.target,m=t.closest('.m');if(!m)return;
+  if(t.dataset.code!==undefined){A.copy(m._codes[+t.dataset.code].c);toast('Đã chép code');}
+  else if(t.dataset.act==='copy'){A.copy(m._raw||'');toast('Đã chép');}
+  else if(t.dataset.act==='speak'){A.speak(plain(m._raw||''));}
+});
+function welcome(){addMsg('bot','Xin chào! Mình là trợ lý AI của bạn. Hỏi gì mình làm nấy: tìm thông tin, viết code, dịch, soạn tin… Bấm 🎤 để nói chuyện nhé.');}
+function restore(){
+  msgs.textContent='';
+  if(!hist.length){welcome();return;}
+  hist.forEach(function(m){addMsg(m.role==='user'?'user':'bot',m.content);});
+}
+
+/* ===== gửi & nhận ===== */
+var busy=false,nid=0,cur=null,listening=false;
+function ui(){
+  sendBtn.textContent=busy?'⏹':'➤';
+  orbw.classList.toggle('busy',busy);
+  setStatus(busy?'Đang suy nghĩ…':(listening?'Đang nghe…':'Sẵn sàng'));
+}
+function buildSystem(){
+  var now;
+  try{now=new Date().toLocaleString('vi-VN',{dateStyle:'full',timeStyle:'short'});}catch(e){now=new Date().toString();}
+  var s='Bạn là trợ lý AI thông minh, thân thiện như một người trợ lý thật. Người dùng hỏi gì thì làm đúng việc đó, ghi gì trả lời đúng cái đó, đúng trọng tâm, ngắn gọn. Trả lời bằng ngôn ngữ người dùng đang dùng (mặc định tiếng Việt). Không tự xây dựng hay tạo bản đồ (build map) và không làm việc ngoài yêu cầu. Khi viết code thì viết đầy đủ, đặt trong khối ``` có ghi tên ngôn ngữ. Nếu cần thông tin mới thì dùng tìm kiếm Google. Hôm nay là '+now+'.';
+  if(cfg.voice)s+=' Câu trả lời sẽ được đọc to nên viết tự nhiên, ngắn gọn, tránh ký hiệu markdown.';
+  if(cfg.custom)s+=' Hướng dẫn riêng của người dùng: '+cfg.custom;
+  return s;
+}
 function send(){
   var t=inp.value.trim();if(!t||busy)return;
   var k=getKey();
-  if(!k){keybox.style.display='flex';add('bot','Bấm ⚙ và dán khóa Gemini trước nhé.');return;}
-  inp.value='';add('user',t);hist.push({role:'user',content:t});
-  var out=add('bot','…');
-  var h=hist.slice(-12);
-  while(h.length&&h[0].role!=='user')h.shift();
-  var id=++nid;pending[id]=out;busy=true;sendBtn.disabled=true;
-  A.ask(k,JSON.stringify(h),id);
+  if(!k){openSheet();toast('Dán khóa Gemini trước nhé');return;}
+  A.stopSpeak();
+  inp.value='';inp.style.height='40px';
+  addMsg('user',t);hist.push({role:'user',content:t});persist();
+  var out=addMsg('bot',null);
+  var h=hist.slice(-20);while(h.length&&h[0].role!=='user')h.shift();
+  var id=++nid;cur={id:id,el:out};busy=true;ui();
+  A.ask(k,JSON.stringify(h),JSON.stringify({model:cfg.model,search:cfg.search,system:buildSystem()}),id);
 }
-sendBtn.onclick=send;
-add('bot','Xin chào! Hỏi gì mình làm nấy 🔥');
-if(!getKey())add('bot','Bấm ⚙ ở trên và dán khóa Gemini để bắt đầu.');
-requestAnimationFrame(frame);
+window.onAnswer=function(id,b){
+  if(!cur||cur.id!==id)return;
+  var out=cur.el,text=b64d(b);cur=null;busy=false;
+  if(text.indexOf('ERR:')===0){setBot(out,'⚠️ '+text.slice(4));hist.pop();}
+  else{setBot(out,text);hist.push({role:'assistant',content:text});if(cfg.voice)A.speak(plain(text));}
+  persist();ui();
+};
+sendBtn.onclick=function(){
+  if(busy){
+    if(cur){setBot(cur.el,'Đã dừng.');cur=null;hist.pop();persist();}
+    busy=false;ui();
+  }else send();
+};
+inp.addEventListener('input',function(){inp.style.height='40px';inp.style.height=Math.min(90,inp.scrollHeight)+'px';});
+
+/* ===== giọng nói ===== */
+mic.onclick=function(){
+  if(listening){A.stopListen();return;}
+  A.stopSpeak();listening=true;mic.classList.add('on');ui();A.listen();
+};
+function endListen(){listening=false;mic.classList.remove('on');ui();}
+window.onSpeech=function(b,fin){
+  var t=b64d(b);if(t)inp.value=t;
+  if(fin){endListen();if(t.trim())send();}
+};
+window.onSpeechError=function(c){
+  endListen();
+  if(c==='perm'||c==='9')addMsg('bot','Chưa có quyền micro. Hãy mở app AI Lửa, bấm "Bật AI nổi" và cho phép micro (hoặc vào Cài đặt điện thoại > Ứng dụng > AI Lửa > Quyền).');
+  else if(c==='na')toast('Máy chưa có dịch vụ nhận diện giọng nói');
+  else if(c==='7'||c==='6')toast('Không nghe thấy gì, thử lại nhé');
+  else toast('Lỗi micro ('+c+')');
+};
+
+/* ===== chat mới & cài đặt ===== */
+$('nw').onclick=function(){A.stopSpeak();hist=[];persist();restore();toast('Chat mới');};
+function openSheet(){
+  $('f_key').value='';$('f_key').placeholder=getKey()?'Đã lưu khóa (để trống nếu giữ nguyên)':'Dán khóa API';
+  $('f_model').value=cfg.model;$('f_search').checked=!!cfg.search;$('f_voice').checked=!!cfg.voice;$('f_custom').value=cfg.custom||'';
+  sheet.style.display='block';
+}
+$('cfgb').onclick=function(){if(sheet.style.display==='block')sheet.style.display='none';else openSheet();};
+$('f_save').onclick=function(){
+  var k=$('f_key').value.trim();if(k)cfg.key=k;
+  cfg.model=$('f_model').value;cfg.search=$('f_search').checked;cfg.voice=$('f_voice').checked;cfg.custom=$('f_custom').value.trim();
+  save('ailua_cfg',cfg);sheet.style.display='none';toast('Đã lưu cài đặt');
+};
+
+restore();
+if(!getKey())addMsg('bot','Bấm ⚙ ở trên và dán khóa Gemini để bắt đầu.');
+ui();requestAnimationFrame(loop);
 })();
 </script>
 </body>
-                                           </html>
+</html>
