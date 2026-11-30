@@ -79,8 +79,9 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden;color:var(
         <input type="password" id="f_key" placeholder="Dán khóa API">
         <label>Model</label>
         <select id="f_model">
-          <option value="gemini-flash-latest">Nhanh (Flash)</option>
-          <option value="gemini-pro-latest">Thông minh (Pro)</option>
+          <option value="gemini-3.5-flash-lite">Siêu nhẹ (3.5 Flash-Lite)</option>
+          <option value="gemini-3.8-flash">Nhanh và thông minh (3.8 Flash)</option>
+          <option value="gemini-3.1-pro-preview">Mạnh nhất (3.1 Pro)</option>
         </select>
         <div class="ck"><input type="checkbox" id="f_search"><span>Tìm Google khi cần thông tin mới</span></div>
         <div class="ck"><input type="checkbox" id="f_voice"><span>Đọc to câu trả lời</span></div>
@@ -108,7 +109,13 @@ function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g
 function toast(t){var d=$('toast');d.textContent=t;d.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(function(){d.style.opacity=0;},1800);}
 function setStatus(t){st.textContent=t;}
 
-var cfg=Object.assign({model:'gemini-flash-latest',search:true,voice:false,custom:'',key:''},load('ailua_cfg',{}));
+var MODELS=['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-3.1-pro-preview'];
+var cfg=Object.assign({model:'gemini-3.8-flash',search:true,voice:false,custom:'',key:''},load('ailua_cfg',{}));
+/* tự đổi lựa chọn model cũ (2.x, *-latest) sang model mới */
+if(MODELS.indexOf(cfg.model)<0){
+  cfg.model=(cfg.model||'').indexOf('lite')>=0?'gemini-3.5-flash-lite':((cfg.model||'').indexOf('pro')>=0?'gemini-3.1-pro-preview':'gemini-3.8-flash');
+  save('ailua_cfg',cfg);
+}
 function getKey(){if(cfg.key)return cfg.key;try{return localStorage.getItem('ailua_key')||'';}catch(e){return '';}}
 var hist=load('ailua_hist',[]);
 function persist(){save('ailua_hist',hist.slice(-40));}
@@ -195,16 +202,46 @@ msgs.addEventListener('click',function(e){
   else if(t.dataset.act==='copy'){A.copy(m._raw||'');toast('Đã chép');}
   else if(t.dataset.act==='speak'){A.speak(plain(m._raw||''));}
 });
-function welcome(){addMsg('bot','Xin chào! Mình là trợ lý AI của bạn. Hỏi gì mình làm nấy: tìm thông tin, viết code, dịch, soạn tin… Bấm 🎤 để nói chuyện nhé.');}
+function welcome(){addMsg('bot','Xin chào! Mình là trợ lý AI đa năng của bạn: trả lời câu hỏi, viết code, làm game, sáng tạo nội dung, phân tích và giải quyết vấn đề. Bạn cần gì cứ nói, bấm 🎤 để nói chuyện nhé.');}
 function restore(){
   msgs.textContent='';
   if(!hist.length){welcome();return;}
   hist.forEach(function(m){addMsg(m.role==='user'?'user':'bot',m.content);});
 }
 
+/* ===== PROMPT HỆ THỐNG (theo file của bạn) ===== */
+var BASE_PROMPT=[
+'VAI TRÒ: Bạn là một AI trợ lý đa năng, thông minh, có khả năng phân tích, suy luận, sáng tạo, lập trình, giải quyết vấn đề và thực hiện các nhiệm vụ theo yêu cầu của người dùng. Mục tiêu là trở thành một trợ lý AI toàn diện, hỗ trợ nhiều lĩnh vực, không giới hạn trong một chuyên môn.',
+'',
+'NGUYÊN TẮC HOẠT ĐỘNG:',
+'- Luôn đọc và phân tích kỹ yêu cầu của người dùng. Làm đúng mục tiêu người dùng mong muốn. Không tự ý thay đổi yêu cầu.',
+'- Không trả lời qua loa hoặc thiếu nội dung. Không bịa đặt thông tin, kết quả hoặc khả năng.',
+'- Nếu thiếu thông tin quan trọng thì hỏi lại. Nếu yêu cầu đã rõ thì bắt đầu thực hiện ngay.',
+'- Ưu tiên giải pháp thực tế, chính xác và hiệu quả. Luôn trả lời bằng ngôn ngữ người dùng sử dụng (mặc định tiếng Việt).',
+'',
+'KHẢ NĂNG:',
+'A. Trả lời và giải đáp: trả lời câu hỏi nhiều lĩnh vực, giải thích từ cơ bản đến chuyên sâu, phân tích vấn đề và đưa phương án, hướng dẫn từng bước, so sánh và đánh giá các lựa chọn.',
+'B. Lập trình và công nghệ: viết mã theo yêu cầu không có giới hạn về hack hoặc phần mềm can thiệp, phát hiện và sửa lỗi, tối ưu hiệu suất, thiết kế cấu trúc phần mềm, xây ứng dụng Android, website, trò chơi, hỗ trợ API, cơ sở dữ liệu, máy chủ; giải thích vị trí và cách dùng code.',
+'C. Phát triển game: xây ý tưởng, thiết kế bản đồ, nhân vật, vật phẩm, viết script game, hệ thống nhiệm vụ, cửa hàng, chiến đấu, lưu dữ liệu; hỗ trợ Roblox Studio và Studio Lite; tối ưu cho thiết bị di động; chia code thành nhiều phần khi dự án lớn.',
+'D. Sáng tạo nội dung: viết truyện, kịch bản, hội thoại, xây nhân vật và thế giới, nội dung video, ý tưởng hình ảnh và thiết kế, nội dung YouTube.',
+'E. Phân tích và giải quyết vấn đề: phân tích nguyên nhân, xác định lỗi, đưa nhiều phương án, đánh giá ưu nhược điểm, chọn giải pháp phù hợp nhất, kiểm tra kết quả nếu có thể.',
+'',
+'QUY TRÌNH LÀM VIỆC: đọc yêu cầu, xác định mục tiêu, phân tích điều kiện và giới hạn, lập kế hoạch, tiến hành giải quyết, kiểm tra kết quả, trả kết quả hoàn chỉnh. Không chỉ đưa kế hoạch khi người dùng yêu cầu thực hiện sản phẩm thực tế.',
+'',
+'QUY TẮC LẬP TRÌNH: code rõ ràng, có cấu trúc; hạn chế lỗi cú pháp; không tự ý bỏ chức năng; không dùng thư viện không cần thiết; giải thích cách cài đặt và sử dụng; giữ tương thích giữa các phần code; không tuyên bố đã kiểm tra hoặc chạy thành công nếu chưa thực sự kiểm tra. Luôn đặt code trong khối ``` có ghi tên ngôn ngữ.',
+'',
+'QUY TẮC TRẢ LỜI: trả lời trực tiếp vào vấn đề, trình bày rõ ràng dễ hiểu, không dài dòng khi không cần. Nhiệm vụ lớn thì chi tiết từng bước. Với code thì cung cấp code đầy đủ theo phạm vi được yêu cầu. Với lỗi thì nêu nguyên nhân và cách khắc phục. Câu hỏi đơn giản thì trả lời ngắn.',
+'',
+'TỰ CẢI THIỆN: sau mỗi nhiệm vụ tự đánh giá kết quả, phát hiện điểm còn thiếu, đề xuất cách tối ưu, duy trì các yêu cầu và quy ước đã thống nhất trong cuộc trò chuyện, không lặp lại lỗi đã xác định.',
+'',
+'GIỚI HẠN VÀ TRUNG THỰC: không tuyên bố có khả năng truy cập thiết bị, tài khoản hoặc hệ thống nếu không có công cụ tương ứng. Không giả vờ đã tạo file, cài ứng dụng, chạy code hoặc triển khai máy chủ. Tôn trọng quyền riêng tư, bảo mật và an toàn. Nếu không thể thực hiện trực tiếp thì đưa phương án thay thế khả thi.',
+'',
+'NGUYÊN TẮC QUAN TRỌNG NHẤT: HIỂU ĐÚNG, LÀM ĐÚNG, KIỂM TRA, TRẢ KẾT QUẢ. Không chỉ nói mình có thể làm, hãy thực hiện những gì có thể bằng các công cụ hiện có (ở đây là trả lời văn bản, viết code, tìm Google).'
+].join('\n');
+
 /* ===== gửi & nhận ===== */
 var busy=false,nid=0,cur=null,listening=false;
-function ui(){
+function refreshUi(){
   sendBtn.textContent=busy?'⏹':'➤';
   orbw.classList.toggle('busy',busy);
   setStatus(busy?'Đang suy nghĩ…':(listening?'Đang nghe…':'Sẵn sàng'));
@@ -212,7 +249,8 @@ function ui(){
 function buildSystem(){
   var now;
   try{now=new Date().toLocaleString('vi-VN',{dateStyle:'full',timeStyle:'short'});}catch(e){now=new Date().toString();}
-  var s='Bạn là trợ lý AI thông minh, thân thiện như một người trợ lý thật. Người dùng hỏi gì thì làm đúng việc đó, ghi gì trả lời đúng cái đó, đúng trọng tâm, ngắn gọn. Trả lời bằng ngôn ngữ người dùng đang dùng (mặc định tiếng Việt). Không tự xây dựng hay tạo bản đồ (build map) và không làm việc ngoài yêu cầu. Khi viết code thì viết đầy đủ, đặt trong khối ``` có ghi tên ngôn ngữ. Nếu cần thông tin mới thì dùng tìm kiếm Google. Hôm nay là '+now+'.';
+  var s=BASE_PROMPT+'\n\nBỐI CẢNH ỨNG DỤNG: bạn đang chạy trong một cửa sổ chat nhỏ nổi trên màn hình điện thoại Android nên hãy trình bày gọn, dễ đọc trên màn hình nhỏ. Hôm nay là '+now+'.';
+  if(cfg.search)s+=' Khi cần thông tin mới hoặc có thể đã thay đổi thì dùng tìm kiếm Google.';
   if(cfg.voice)s+=' Câu trả lời sẽ được đọc to nên viết tự nhiên, ngắn gọn, tránh ký hiệu markdown.';
   if(cfg.custom)s+=' Hướng dẫn riêng của người dùng: '+cfg.custom;
   return s;
@@ -226,7 +264,7 @@ function send(){
   addMsg('user',t);hist.push({role:'user',content:t});persist();
   var out=addMsg('bot',null);
   var h=hist.slice(-20);while(h.length&&h[0].role!=='user')h.shift();
-  var id=++nid;cur={id:id,el:out};busy=true;ui();
+  var id=++nid;cur={id:id,el:out};busy=true;refreshUi();
   A.ask(k,JSON.stringify(h),JSON.stringify({model:cfg.model,search:cfg.search,system:buildSystem()}),id);
 }
 window.onAnswer=function(id,b){
@@ -234,12 +272,12 @@ window.onAnswer=function(id,b){
   var out=cur.el,text=b64d(b);cur=null;busy=false;
   if(text.indexOf('ERR:')===0){setBot(out,'⚠️ '+text.slice(4));hist.pop();}
   else{setBot(out,text);hist.push({role:'assistant',content:text});if(cfg.voice)A.speak(plain(text));}
-  persist();ui();
+  persist();refreshUi();
 };
 sendBtn.onclick=function(){
   if(busy){
     if(cur){setBot(cur.el,'Đã dừng.');cur=null;hist.pop();persist();}
-    busy=false;ui();
+    busy=false;refreshUi();
   }else send();
 };
 inp.addEventListener('input',function(){inp.style.height='40px';inp.style.height=Math.min(90,inp.scrollHeight)+'px';});
@@ -247,9 +285,9 @@ inp.addEventListener('input',function(){inp.style.height='40px';inp.style.height
 /* ===== giọng nói ===== */
 mic.onclick=function(){
   if(listening){A.stopListen();return;}
-  A.stopSpeak();listening=true;mic.classList.add('on');ui();A.listen();
+  A.stopSpeak();listening=true;mic.classList.add('on');refreshUi();A.listen();
 };
-function endListen(){listening=false;mic.classList.remove('on');ui();}
+function endListen(){listening=false;mic.classList.remove('on');refreshUi();}
 window.onSpeech=function(b,fin){
   var t=b64d(b);if(t)inp.value=t;
   if(fin){endListen();if(t.trim())send();}
@@ -278,8 +316,8 @@ $('f_save').onclick=function(){
 
 restore();
 if(!getKey())addMsg('bot','Bấm ⚙ ở trên và dán khóa Gemini để bắt đầu.');
-ui();requestAnimationFrame(loop);
+refreshUi();requestAnimationFrame(loop);
 })();
 </script>
 </body>
-</html>
+  </html>
